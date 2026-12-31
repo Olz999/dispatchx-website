@@ -7,14 +7,14 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 // Sample jobs for the board: service, grade, incident, place, seconds gone, target in seconds, colour.
 // Targets are the game's own.
 const JOBS = [
-  ['Ambulance', 'Category 1', 'Not breathing', 'Orchard Rise, Gravesend', 38, 420, '#7c3aed'],
-  ['Fire', 'Emergency', 'Fire, persons reported', 'Quarry Lane, Crayford', 71, 600, '#d42323'],
-  ['Fire', 'Emergency', 'Collision, persons trapped', 'Station Approach, Northfleet', 188, 600, '#d42323'],
-  ['Police', 'Emergency', 'Burglary in progress', 'Rowan Close, Dartford', 64, 900, '#d42323'],
-  ['Ambulance', 'Category 2', 'Stroke', 'Priory Gardens, Gravesend', 214, 1080, '#d42323'],
-  ['Fire', 'Prompt', 'Stuck lift', 'Heath View, Greenhithe', 530, 1200, '#c2410c'],
-  ['Ambulance', 'Category 3', 'Fall, injured', 'Mead Crescent, Northfleet', 4120, 7200, '#c2410c'],
-  ['Fire', 'Non-Emergency', 'Animal rescue', 'Beacon Drive, Swanscombe', 1290, 3600, '#5a6072'],
+  ['Ambulance', 'Category 1', 'Not breathing', 'Orchard Rise, Leeds', 38, 420, '#7c3aed'],
+  ['Fire', 'Emergency', 'Fire, persons reported', 'Quarry Lane, Swansea', 71, 600, '#d42323'],
+  ['Fire', 'Emergency', 'Collision, persons trapped', 'Station Approach, Derby', 188, 600, '#d42323'],
+  ['Police', 'Emergency', 'Burglary in progress', 'Rowan Close, Newcastle', 64, 900, '#d42323'],
+  ['Ambulance', 'Category 2', 'Stroke', 'Priory Gardens, Belfast', 214, 1080, '#d42323'],
+  ['Fire', 'Prompt', 'Stuck lift', 'Heath View, Aberdeen', 530, 1200, '#c2410c'],
+  ['Ambulance', 'Category 3', 'Fall, injured', 'Mead Crescent, Norwich', 4120, 7200, '#c2410c'],
+  ['Fire', 'Non-Emergency', 'Animal rescue', 'Beacon Drive, Plymouth', 1290, 3600, '#5a6072'],
 ];
 const AMB = [
   ['Community First Responder', '500'], ['Emergency Community First Responder', '1,000'], ['Single Response Vehicle', '4,000'], ['Double Crewed Ambulance', '5,000'],
@@ -29,20 +29,20 @@ const FIREFLEET = [
 // pic2 is a second picture, used on cards when there is one. TAGS gives each topic its icon and colour.
 const TAGS = { Police: ['shield', '#1f4fc4'], Fire: ['flame', '#b91c1c'], Gameplay: ['link', '#6d28d9'], Updates: ['refresh-cw', '#4338ca'], DispatchX: ['radio', '#6d28d9'] };
 const POSTS = [
-  { id: 'custody', tag: 'Police', date: '31 December 2026', title: 'Under arrest: custody arrives', img: 'p-arrest', w: 1900, h: 759, alt: 'A burglary with two people arrested. The game asks whether to take them to custody or release them on scene.',
+  { id: 'custody', tag: 'Police', date: '31 December 2026', title: 'Under arrest: custody arrives', img: 'p-arrest', w: 1900, h: 760, alt: 'A burglary with two people arrested. The game asks whether to take them to custody or release them on scene.',
     intro: 'Some police jobs now end with someone in the back of a van. Where they go next is up to you.',
     body: ['When your officers make an arrest, the incident waits for a decision. Take the prisoner to one of your custody suites, or release them on scene and get your crew back sooner.', 'A response car can carry one calm person. Anyone violent, or a group, needs a Police Van, so it pays to keep one free. Each suite has a limited number of cells, and if they are full your crew will be stuck waiting outside.'],
     pic2: { img: 'p-custody', w: 1020, h: 510, alt: 'Choosing a custody suite, with the distance, journey time and free cells for each one' },
     list: ['Your first custody suite is free', 'Ten cells in each, with room to add more', 'Distance, journey time and free cells shown before you choose', 'Arrests only happen once you own a suite'] },
-  { id: 'police', tag: 'Police', date: '31 December 2026', title: 'Police incidents are live in testing', img: 'p-full', w: 1800, h: 1069, alt: 'Police incidents in the stacks, from a red robbery to grey appointments',
+  { id: 'police', tag: 'Police', date: '31 December 2026', title: 'Police incidents are live in testing', img: 'p-full', w: 1800, h: 1069, alt: 'Police incidents in the stacks, with a robbery first and booked jobs waiting below',
     intro: 'The third service has its own calls, crews and pace. Some jobs need you in minutes. Others are booked in for later.',
     body: ['Build a police station and two response cars come with it. From there, the jobs range from a robbery in progress to a neighbour dispute with an appointment.', 'Specialist work only appears when you own the right base, so you will never get a pursuit before you have a Roads Policing Base. For now, police jobs arrive already graded. Taking the 999 calls yourself comes in a later stage.'],
     list: ['Twenty types of incident', 'Five grades, from Emergency to Contact Resolution', 'Eleven vehicles and eight types of building', 'A bonus for sending everything the job needs'] },
-  { id: 'fire', tag: 'Fire', date: '31 December 2026', title: 'Fire joins the control room', img: 'c-fire-stack', w: 1800, h: 627, alt: 'The fire incident stacks in the game',
+  { id: 'fire', tag: 'Fire', date: '31 December 2026', title: 'Fire joins the control room', img: 'c-fire-stack', w: 1800, h: 624, alt: 'The fire incident stacks in the game',
     intro: 'Pumps, ladders and specialist rescue have arrived in DispatchX CAD, and they are being tested now.',
     body: ['Build your first fire station and it opens with a pump, ready to go. From then on, 999 calls start with the question every operator asks: which service do you need?', 'Fire calls have their own questions, their own grades and their own stacks. You can send crews as soon as you know where the job is, while the caller is still talking.'],
     list: ['Seven types of building and thirteen vehicles', 'Sixteen kinds of incident, from bin fires to high-rise blazes', 'Three grades: Emergency, Prompt and Non-Emergency', 'A bonus for sending everything the job needs'] },
-  { id: 'linked', tag: 'Gameplay', date: '31 December 2026', title: 'When one call needs two services', img: 'c-fire-inc', w: 1700, h: 1005, alt: 'A fire incident with a linked ambulance incident',
+  { id: 'linked', tag: 'Gameplay', date: '31 December 2026', title: 'When one call needs two services', img: 'c-fire-inc', w: 1700, h: 1009, alt: 'A fire incident with a linked ambulance incident',
     intro: 'People trapped or hurt? Fire and ambulance now work the same job from two linked incidents.',
     body: ['If a caller tells you someone is hurt or trapped, the game creates a second incident for the ambulance service at the same address. Each one has its own target, crews and credits, and a Linked badge takes you from one to the other.', 'It only happens when you have an ambulance station covering the area, so you never get a job you cannot answer.'], list: [] },
   { id: 'updates', tag: 'Updates', date: '31 December 2026', title: 'Updates that install themselves', img: 'signon', w: 1600, h: 950, alt: 'The shift sign-on screen',
@@ -59,17 +59,17 @@ const POLICEFLEET = [
 // The three services on the DispatchX CAD page. Targets are the game's own.
 const SERVICES = [
   { name: 'Ambulance', icon: 'ambulance', k: '#0f7a43', intro: 'Triage every call, treat patients at scene and choose the right hospital. Community responders, ambulances, critical care teams and command units all have a part to play.',
-    grades: [['Category 1', '7 min', '#7c3aed'], ['Category 2', '18 min', '#d42323'], ['Category 3', '2 hours', '#c2410c'], ['Category 4', '3 hours', '#14532d']], img: ['c-fleet', 2000, 539, 'Ambulance crews in the resources list, coloured by the category of their incident'], fleet: AMB },
+    grades: [['Category 1', '7 min', '#7c3aed'], ['Category 2', '18 min', '#d42323'], ['Category 3', '2 hours', '#c2410c'], ['Category 4', '3 hours', '#14532d']], img: ['c-fleet', 2000, 531, 'Ambulance crews in the resources list, coloured by the category of their incident'], fleet: AMB },
   { name: 'Fire', icon: 'flame', k: '#b91c1c', intro: 'Fires, floods, crashes and rescues from water or height. The first crew can make a start, but some jobs need a full attendance, and only the right vehicle will do.',
-    grades: [['Emergency', '10 min', '#d42323'], ['Prompt', '20 min', '#c2410c'], ['Non-Emergency', '60 min', '#5a6072']], img: ['c-fire-stack', 1800, 627, 'Fire incidents in the stacks, coloured by grade'], fleet: FIREFLEET },
+    grades: [['Emergency', '10 min', '#d42323'], ['Prompt', '20 min', '#c2410c'], ['Non-Emergency', '60 min', '#5a6072']], img: ['c-fire-stack', 1800, 624, 'Fire incidents in the stacks, coloured by grade'], fleet: FIREFLEET },
   { name: 'Police', icon: 'shield', k: '#1f4fc4', intro: 'Burglaries, pursuits, disorder and missing people, with appointments to keep and a custody suite to run. Police is still being built, but its incidents and custody are already in our test version.',
-    grades: [['Emergency', '15 min', '#d42323'], ['Priority', '60 min', '#16337f'], ['Response24', '24 hours', '#c2410c'], ['Scheduled Appointment', 'Booked slot', '#5a6072']], img: ['p-stack', 1900, 557, 'Police incidents in the stacks, coloured by grade'], fleet: POLICEFLEET },
+    grades: [['Emergency', '15 min', '#d42323'], ['Priority', '60 min', '#16337f'], ['Response24', '24 hours', '#c2410c'], ['Scheduled Appointment', 'Booked slot', '#5a6072']], img: ['p-stack', 1900, 504, 'Police incidents in the stacks, coloured by grade'], fleet: POLICEFLEET },
 ];
 // ----- the current release. On release day, put the installer's address in windows (and later mac): every button turns into a real download. -----
 const RELEASE = { v: 'v0.12.0', date: '31 December 2026', status: 'In testing', windows: '', mac: '', size: 'About 75 MB', title: 'Custody comes to police',
   intro: 'Some police jobs now end in an arrest. You choose the custody suite, send something suitable to carry the prisoner, and wait for them to be booked in.',
   list: ['Pick a custody suite, or release on scene', 'Cells fill up and empty over time', 'Violent people and groups need a Police Van', 'Your first custody suite is free'],
-  img: 'p-arrest', w: 1900, h: 759, alt: 'A burglary with two people arrested, waiting for a custody decision' };
+  img: 'p-arrest', w: 1900, h: 760, alt: 'A burglary with two people arrested, waiting for a custody decision' };
 const OLDER = [
   ['siren', 'v0.11.0', 'Police incidents', 'Twenty types of job across five grades, from robberies in progress to booked statements.'],
   ['shield', 'v0.10.0', 'Police stations and vehicles', 'Eight buildings and eleven vehicles join the shop.'],
@@ -131,7 +131,7 @@ const FAQ = [
   ['wifi', 'Do I need the internet?', 'Yes. The map, addresses and road routes come from online OpenStreetMap services as you play. You do not need to set anything up.'],
   ['monitor', 'Do I need more than one monitor?', 'No. Everything works on one screen. If you have more, you can put the stacks, resources and map on separate monitors.'],
   ['truck', 'Can I only dispatch, without taking calls?', 'Yes. Turn on Auto Call Taking and calls arrive already triaged, so you can concentrate on sending crews.'],
-  ['map-pin', 'Which part of the UK can I play in?', 'There are ten ready-made areas, including Dartford, Birmingham, Manchester, Cardiff and Edinburgh. You can also search for your own.'],
+  ['map-pin', 'Which part of the UK can I play in?', 'There are ten ready-made areas, including Birmingham, Manchester, Cardiff and Edinburgh. You can also search for your own.'],
   ['graduation-cap', 'Is this training software?', 'No. DispatchX CAD is a fictional game. Its call questions are our own invention and must not be used for medical or safety advice, or for training.'],
   ['badge-check', 'Are you connected to the real emergency services?', 'No. DispatchX is independent, and is not affiliated with the NHS or any ambulance, fire or police service.'],
 ];
