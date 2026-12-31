@@ -25,8 +25,19 @@ const FIREFLEET = [
   ['Water Pump', '1,000'], ['Rescue Pump', '2,000'], ['Fire Officer Car', '2,000'], ['Wildfire Unit', '3,000'], ['Aerial Ladder Platform', '3,000'], ['Fire Command Unit', '5,000'],
   ['Water Carrier', '6,000'], ['Bulk Foam Unit', '6,000'], ['Water Rescue Unit', '7,000'], ['Heavy Rescue Unit', '7,000'], ['Rope Rescue Unit', '7,000'], ['Welfare Unit', '7,500'], ['Hazmat Unit', '10,000'],
 ];
-// News, newest first. Each post has its own address: #news-<id>. The first three also appear on the home page.
+// News, newest first. Each post has its own page: #news-<id>. The first one leads the News page, and the first three appear on the home page.
+// pic2 is a second picture, used on cards when there is one. TAGS gives each topic its icon and colour.
+const TAGS = { Police: ['shield', '#1f4fc4'], Fire: ['flame', '#b91c1c'], Gameplay: ['link', '#6d28d9'], Updates: ['refresh-cw', '#4338ca'], DispatchX: ['radio', '#6d28d9'] };
 const POSTS = [
+  { id: 'custody', tag: 'Police', date: '31 December 2026', title: 'Under arrest: custody arrives', img: 'p-arrest', w: 1900, h: 759, alt: 'A burglary with two people arrested. The game asks whether to take them to custody or release them on scene.',
+    intro: 'Some police jobs now end with someone in the back of a van. Where they go next is up to you.',
+    body: ['When your officers make an arrest, the incident waits for a decision. Take the prisoner to one of your custody suites, or release them on scene and get your crew back sooner.', 'A response car can carry one calm person. Anyone violent, or a group, needs a Police Van, so it pays to keep one free. Each suite has a limited number of cells, and if they are full your crew will be stuck waiting outside.'],
+    pic2: { img: 'p-custody', w: 1020, h: 510, alt: 'Choosing a custody suite, with the distance, journey time and free cells for each one' },
+    list: ['Your first custody suite is free', 'Ten cells in each, with room to add more', 'Distance, journey time and free cells shown before you choose', 'Arrests only happen once you own a suite'] },
+  { id: 'police', tag: 'Police', date: '31 December 2026', title: 'Police incidents are live in testing', img: 'p-full', w: 1800, h: 1069, alt: 'Police incidents in the stacks, from a red robbery to grey appointments',
+    intro: 'The third service has its own calls, crews and pace. Some jobs need you in minutes. Others are booked in for later.',
+    body: ['Build a police station and two response cars come with it. From there, the jobs range from a robbery in progress to a neighbour dispute with an appointment.', 'Specialist work only appears when you own the right base, so you will never get a pursuit before you have a Roads Policing Base. For now, police jobs arrive already graded. Taking the 999 calls yourself comes in a later stage.'],
+    list: ['Twenty types of incident', 'Five grades, from Emergency to Contact Resolution', 'Eleven vehicles and eight types of building', 'A bonus for sending everything the job needs'] },
   { id: 'fire', tag: 'Fire', date: '31 December 2026', title: 'Fire joins the control room', img: 'c-fire-stack', w: 1800, h: 627, alt: 'The fire incident stacks in the game',
     intro: 'Pumps, ladders and specialist rescue have arrived in DispatchX CAD, and they are being tested now.',
     body: ['Build your first fire station and it opens with a pump, ready to go. From then on, 999 calls start with the question every operator asks: which service do you need?', 'Fire calls have their own questions, their own grades and their own stacks. You can send crews as soon as you know where the job is, while the caller is still talking.'],
@@ -58,7 +69,7 @@ const SERVICES = [
 const RELEASE = { v: 'v0.12.0', date: '31 December 2026', status: 'In testing', windows: '', mac: '', size: 'About 75 MB', title: 'Custody comes to police',
   intro: 'Some police jobs now end in an arrest. You choose the custody suite, send something suitable to carry the prisoner, and wait for them to be booked in.',
   list: ['Pick a custody suite, or release on scene', 'Cells fill up and empty over time', 'Violent people and groups need a Police Van', 'Your first custody suite is free'],
-  img: 'p-stack', w: 1900, h: 557, alt: 'Police incidents in the stacks: robbery in red, priority jobs in blue, Response24 in orange and appointments in grey' };
+  img: 'p-arrest', w: 1900, h: 759, alt: 'A burglary with two people arrested, waiting for a custody decision' };
 const OLDER = [
   ['siren', 'v0.11.0', 'Police incidents', 'Twenty types of job across five grades, from robberies in progress to booked statements.'],
   ['shield', 'v0.10.0', 'Police stations and vehicles', 'Eight buildings and eleven vehicles join the shop.'],
@@ -136,7 +147,44 @@ $('#tline').innerHTML = PHASES.map(([s, t, d, f], i) => `<li class="${s === 'now
   + `<li style="--s:${ST.plan[2]}"><span>${icon('rocket')}</span><h3>Release<small>Public download</small></h3><p>DispatchX CAD opens to everyone, free to download and play.</p>${sg('plan')}</li>`;
 $('#cats').innerHTML = TOPICS.map(([n, t, l]) => `<article><h3 class="ti"><span class="tile">${icon(n)}</span>${t}</h3><ul>${l.map(([s, x]) => `<li style="--s:${ST[s][2]}">${icon(ST[s][0])}<span>${x}<span class="sr">, ${ST[s][1]}</span></span></li>`).join('')}</ul></article>`).join('');
 $('#recent').innerHTML = RECENT.map(([n, v, t, d]) => `<li><span class="tile">${icon(n)}</span><h3>${t}</h3><b>${v}</b><p>${d}</p></li>`).join('');
+$('#vers').innerHTML = RECENT.map(([n, v, t, d]) => `<li><span class="tile">${icon(n)}</span><b>${v}</b><h3>${t}</h3><p>${d}</p></li>`).join('');
 $('#nextup').innerHTML = NEXT.map(([n, t, k, d, l]) => `<article style="--k:${k}"><h3>${icon(n)}${t}</h3><p>${d}</p>${l ? `<ol>${l.map((x, i) => `<li><span>${i + 1}</span>${x}<small>${['Finished', 'Finished', 'In testing', 'Next'][i] || ''}</small></li>`).join('')}</ol>` : ''}</article>`).join('');
+// ----- community: 25 desks, coloured by role. Choosing a role lights its desks. -----
+const ROLES = [
+  ['crown', 'Host', '#ffffff', [12], 'Opens the session, sets how calls arrive and can hand the room over to someone else.'],
+  ['star', 'Co-host', '#c4b5fd', [7], 'Helps run the room, and takes over if the host drops out.'],
+  ['calendar-plus', 'Event manager', '#fdba74', [17], 'Creates calls and events to keep the team busy.'],
+  ['phone-call', 'Call taker', '#f9a8d4', [0, 1, 2, 3, 4], 'Answers the 999 calls and triages them for everyone else.'],
+  ['truck', 'Player', '#5b8cff', [], 'Sends their own ambulance, fire and police crews, and can share incidents with the team.'],
+];
+const seat = Array.from({ length: 25 }, (_, i) => { const r = ROLES.findIndex((x) => x[3].includes(i)); return r < 0 ? 4 : r; }), svcK = ['#22a861', '#ef4444', '#5b8cff'], svcI = ['ambulance', 'flame', 'shield'];
+$('#desks').innerHTML = seat.map((r, i) => `<div data-r="${r}" style="--k:${r === 4 ? svcK[i % 3] : ROLES[r][2]};--d:${(i * 7) % 25}">${icon(r === 4 ? svcI[i % 3] : ROLES[r][0])}</div>`).join('');
+$('#roles').innerHTML = ROLES.map(([n, t]) => `<button type="button" aria-pressed="false">${icon(n)}${t}</button>`).join('');
+const roleBtns = [...$('#roles').children];
+function role(n) {
+  roleBtns.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); $('#desks').dataset.on = n < 0 ? '' : 1;
+  [...$('#desks').children].forEach((d) => d.classList.toggle('lit', +d.dataset.r === n));
+  $('#roleSay').textContent = n < 0 ? 'Pick a role to see where they sit and what they do.' : ROLES[n][4];
+}
+role(-1); roleBtns.forEach((b, i) => b.addEventListener('click', () => role(b.getAttribute('aria-pressed') === 'true' ? -1 : i)));
+$$('[data-to]').forEach((b) => b.addEventListener('click', () => glide($(b.dataset.to))));
+
+// ----- contact: the topic changes the form. #contact-<topic> opens the page with it already chosen. -----
+const DESK = {
+  question: ['Ask us anything about the game', '', ['Check the quick answers below first', 'Tell us if you use Windows or Mac', 'One question at a time gets the clearest reply'], ['message-circle-question-mark', 'Read the questions page', 'faq']],
+  idea: ['Tell us your idea', 'Which part of the game? (optional)', ['Say what you would do with it', 'Tell us which service it is for', 'Small ideas are welcome too'], ['route', "See what's already planned", 'roadmap']],
+  problem: ['Tell us what went wrong', 'Where did it happen? (optional)', ['What you were doing just before', 'What you expected to happen', 'The game version, or the page you were on'], ['download', 'Check the latest release', 'download']],
+  press: ['Cover DispatchX', 'Your channel or publication', ['What you would like to make', 'When you need it by', 'Any screenshots or details you are after'], ['newspaper', 'Read the latest news', 'news']],
+  insight: ['Tell us how it really works', 'Your role (optional)', ['What do games usually get wrong?', 'Keep it general, not about a real incident', 'Never send real call or patient details'], ['monitor', 'See how the game works', 'dispatchx-cad']],
+  privacy: ['Ask about your data', '', ['Use the email address you signed up with', 'Say if you want to see, correct or delete it', 'Never send passwords or ID documents'], ['shield', 'Read the privacy notice', 'privacy']],
+};
+function desk(k) {
+  const [t, x, l, [n, a, to]] = DESK[k]; $(`.tops input[value="${k}"]`).checked = true;
+  $('#kTitle').textContent = t; $('#kExtra').hidden = !x; $('#kExtra span').textContent = x;
+  $('#kTips').innerHTML = l.map((s) => `<li>${icon('check')}${s}</li>`).join(''); $('#kLink').innerHTML = `<a class="btn line" href="#${to}">${icon(n)}${a}</a>`;
+}
+desk('question'); $$('.tops input').forEach((e) => e.addEventListener('change', () => desk(e.value)));
+
 // ----- download page -----
 const get = (os, cls) => RELEASE[os] ? `<a class="btn ${cls}" href="${RELEASE[os]}" download>${icon('download')}Download for ${os === 'mac' ? 'Mac' : 'Windows'}</a>` : '';
 const tell = (cls) => `<button class="btn ${cls} goMail">${icon('bell-ring')}Tell me when it's ready</button>`;
@@ -151,10 +199,10 @@ $('#plats').innerHTML = [['windows', 'monitor', 'Windows', 'The full game, with 
     <div class="act">${get(os, 'white') || `<span class="no">${icon('clock')}Coming at release</span>${os === 'windows' ? tell('white') : `<a class="btn line" href="#roadmap">${icon('route')}See the roadmap</a>`}`}</div></article>`).join('');
 $('#rel').innerHTML = `<article><div><div class="meta"><b>${RELEASE.v}</b>${RELEASE.date}<span>${RELEASE.status}</span></div><h3>${RELEASE.title}</h3><p>${RELEASE.intro}</p></div><ul>${RELEASE.list.map((t) => `<li>${icon('check')}${t}</li>`).join('')}</ul><figure class="shot"><img loading="lazy" src="${SRC(RELEASE.img)}" width="${RELEASE.w}" height="${RELEASE.h}" alt="${RELEASE.alt}"></figure></article>
   <h3 class="was">Before that</h3><ol class="recent">${OLDER.map(([n, v, t, d]) => `<li><span class="tile">${icon(n)}</span><h3>${t}</h3><b>${v}</b><p>${d}</p></li>`).join('')}</ol>`;
-const glide = (e) => e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+function glide(e) { e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
 $$('.goMail').forEach((b) => b.addEventListener('click', () => { glide($('.final')); $('#news-email').focus({ preventScroll: true }); }));
 const faq = (a) => a.map(([n, q, a], i) => `<details${i ? '' : ' open'}><summary>${icon(n)}${q}${icon('chevron-down')}</summary><p>${a}</p></details>`).join('');
-$('#faqList').innerHTML = faq(FAQ); $('#cadFaq').innerHTML = faq(FAQ.slice(1, 9));
+$('#faqList').innerHTML = faq(FAQ); $('#kFaq').innerHTML = faq([FAQ[0], FAQ[2], FAQ[3], FAQ[5], FAQ[6], FAQ[9]]).replace(' open', ''); $('#cadFaq').innerHTML = faq(FAQ.slice(1, 9));
 
 const svcTabs = $('#stabs'), svcPanel = $('#spanel');
 svcTabs.innerHTML = SERVICES.map((s, i) => `<button role="tab" id="svc${i}" aria-controls="spanel" style="--k:${s.k}">${icon(s.icon)}${s.name}</button>`).join('');
@@ -171,8 +219,21 @@ function service(n, focus) {
 });
 service(0);
 const pic = (p) => `<img loading="lazy" src="${SRC(p.img)}" width="${p.w}" height="${p.h}" alt="${p.alt}">`, meta = (p) => `<div class="meta"><b>${p.tag}</b>${p.date}</div>`;
-$('#latest').innerHTML = POSTS.slice(0, 3).map((p) => `<a href="#news-${p.id}">${pic(p)}<div>${meta(p)}<h3>${p.title}</h3><p>${p.intro}</p><span class="il">${icon('arrow-right')}Read more</span></div></a>`).join('');
-$('#posts').innerHTML = POSTS.map((p) => `<article id="post-${p.id}"><div>${meta(p)}<h2>${p.title}</h2><p><b>${p.intro}</b></p>${p.body.map((t) => `<p class="soft">${t}</p>`).join('')}${p.list.length ? `<ul class="soft">${p.list.map((t) => `<li>${t}</li>`).join('')}</ul>` : ''}</div><figure class="shot">${pic(p)}</figure></article>`).join('');
+$('#latest').innerHTML = POSTS.slice(0, 3).map((p) => `<a href="#news-${p.id}">${pic(p.pic2 || p)}<div>${meta(p)}<h3>${p.title}</h3><p>${p.intro}</p><span class="il">${icon('arrow-right')}Read more</span></div></a>`).join('');
+const tag = (p) => `<b class="tg" style="--k:${TAGS[p.tag][1]}">${icon(TAGS[p.tag][0])}${p.tag}</b>`;
+const story = (p) => `<a href="#news-${p.id}"><span class="im"><img loading="lazy" src="${SRC((p.pic2 || p).img)}" width="${(p.pic2 || p).w}" height="${(p.pic2 || p).h}" alt=""></span><span class="tx"><span class="meta">${tag(p)}${p.date}</span><h3>${p.title}</h3><p>${p.intro}</p><span class="il">${icon('arrow-right')}Read more</span></span></a>`;
+$('#lead').innerHTML = story(POSTS[0]);
+const chips = ['All', ...new Set(POSTS.map((p) => p.tag))];
+$('#chips').innerHTML = chips.map((t, i) => `<button type="button" aria-pressed="${!i}">${icon(i ? TAGS[t][0] : 'layers')}${t}</button>`).join('');
+const stories = (t) => { $('#stories').innerHTML = POSTS.filter((p) => t === 'All' || p.tag === t).map(story).join(''); };
+stories('All');
+[...$('#chips').children].forEach((b, i) => b.addEventListener('click', () => { [...$('#chips').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); stories(chips[i]); }));
+function article(p) {
+  const more = POSTS.filter((x) => x !== p).sort((a, b) => (b.tag === p.tag) - (a.tag === p.tag)).slice(0, 3);
+  $('#article').innerHTML = `<header class="ah" style="--k:${TAGS[p.tag][1]}"><div class="wrap"><a class="il back" href="#news">${icon('arrow-left')}All news</a><div class="meta">${tag(p)}${p.date}</div><h1>${p.title}</h1><p class="big">${p.intro}</p></div></header>
+    <div class="abody"><div class="wrap"><figure class="shot">${pic(p)}</figure><div class="acol"><div>${p.body.map((t) => `<p>${t}</p>`).join('')}${p.pic2 ? `<figure class="shot">${pic(p.pic2)}</figure>` : ''}</div>${p.list.length ? `<aside><h2>${icon('list-checks')}At a glance</h2><ul>${p.list.map((t) => `<li>${icon('check')}${t}</li>`).join('')}</ul></aside>` : ''}</div></div></div>
+    <section class="band"><div class="wrap"><div class="head"><h2 class="mid">Keep reading</h2><p><a class="il" href="#news">${icon('newspaper')}See all news</a></p></div><div class="grid3">${more.map(story).join('')}</div></div></section>`;
+}
 
 // ----- the running clocks -----
 const rows = $$('.job'), began = Date.now();
@@ -235,14 +296,15 @@ const close = () => { nav.classList.remove('open'); menu.setAttribute('aria-expa
 let toCall = false;   // set by the "Try a call" buttons, which open the DispatchX CAD page at the playable section
 function show(first) {
   const id = location.hash.slice(1).replace(/^game$/, 'dispatchx-cad'); if (id === 'main') return;
-  const post = id.startsWith('news-') && document.getElementById('post-' + id.slice(5));
-  const page = pages.find((p) => p.dataset.page === (post ? 'news' : id)) || pages[0];
-  pages.forEach((p) => { p.hidden = p !== page; }); document.title = page.dataset.title;
-  $$('#nav a').forEach((a) => a.getAttribute('href') === '#' + page.dataset.page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  const [ci, cb, ct, cp] = CTA[page.dataset.page] || CTA.home;
+  const post = id.startsWith('news-') && POSTS.find((p) => p.id === id.slice(5)), topic = id.startsWith('contact-') && DESK[id.slice(8)] && id.slice(8);
+  const page = pages.find((p) => p.dataset.page === (post ? 'article' : id.startsWith('news-') ? 'news' : topic ? 'contact' : id)) || pages[0], key = post ? 'news' : page.dataset.page;
+  if (post) article(post); if (topic) desk(topic);
+  pages.forEach((p) => { p.hidden = p !== page; }); document.title = post ? post.title + ' | DispatchX' : page.dataset.title;
+  $$('#nav a').forEach((a) => a.getAttribute('href') === '#' + key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  const [ci, cb, ct, cp] = CTA[key] || CTA.home;
   $('#fBadge').innerHTML = icon(ci) + cb; $('#fTitle').textContent = ct; $('#fText').textContent = cp; $('.loop .say').textContent = '';
   close(); if (!first) { scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
-  if (post) post.scrollIntoView();
+  if (topic) $('.desk').scrollIntoView();
   if (toCall) { toCall = false; $('#tryit').scrollIntoView(); }
 }
 addEventListener('hashchange', () => show()); show(true);
